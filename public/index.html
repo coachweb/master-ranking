@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Master Ranking - Plataforma de ranking de tênis singles" />
+  <title>Master Ranking</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" style="display:none;">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <a href="/" onclick="navigate('/'); return false;">
+        🎾 Master Ranking
+      </a>
+    </div>
+
+    <button id="hamburger" class="hamburger" aria-label="Menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <div id="nav-menu" class="nav-menu">
+      <a href="/standings" onclick="navigate('/standings'); return false;">Rankings</a>
+      <a href="/regulations" onclick="navigate('/regulations'); return false;">Regulamento</a>
+
+      <!-- Auth links (shown when not logged in) -->
+      <div id="nav-auth-links" class="nav-auth-links" style="display:flex;">
+        <a href="/login" onclick="navigate('/login'); return false;" class="btn btn-outline btn-sm">Entrar</a>
+        <a href="/signup" onclick="navigate('/signup'); return false;" class="btn btn-primary btn-sm">Cadastrar</a>
+      </div>
+
+      <!-- User links (shown when logged in) -->
+      <div id="nav-user-links" class="nav-user-links" style="display:none;">
+        <a href="/dashboard" onclick="navigate('/dashboard'); return false;">Dashboard</a>
+        <a href="/my-matches" onclick="navigate('/my-matches'); return false;">Partidas</a>
+        <a href="/profile" onclick="navigate('/profile'); return false;">Perfil</a>
+        <a id="nav-admin-link" href="/admin" onclick="navigate('/admin'); return false;" style="display:none;">Admin</a>
+        <button onclick="handleSignOut()" class="btn btn-outline btn-sm">Sair</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page Content -->
+  <main id="page-content">
+    <div class="loading-spinner"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Master Ranking. Todos os direitos reservados.</p>
+      <div class="footer-links">
+        <a href="/regulations" onclick="navigate('/regulations'); return false;">Regulamento</a>
+        <a href="/standings" onclick="navigate('/standings'); return false;">Rankings</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Firebase SDKs (v9 compat mode) -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+
+  <!-- App scripts -->
+  <script src="/config.js"></script>
+  <script src="/ui.js"></script>
+  <script src="/firestore.js"></script>
+  <script src="/auth.js"></script>
+  <script src="/guards.js"></script>
+  <script src="/payments.js"></script>
+  <script src="/app.js"></script>
+
+  <script>
+    // Global sign-out handler
+    async function handleSignOut() {
+      try {
+        await signOut();
+        navigate('/');
+      } catch (err) {
+        showToast('Erro ao sair.', 'error');
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function isEvaluator() {
+      return isAuthenticated() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'evaluator'];
+    }
+
+    function hasActiveSubscription() {
+      return isAuthenticated() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.subscriptionActive == true;
+    }
+
+    // Users collection
+    match /users/{uid} {
+      allow read: if isAuthenticated() && (isOwner(uid) || isAdmin());
+      allow create: if isAuthenticated() && isOwner(uid);
+      allow update: if isAuthenticated() && (isOwner(uid) || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    // Subscriptions collection
+    match /subscriptions/{uid} {
+      allow read: if isAuthenticated() && (isOwner(uid) || isAdmin());
+      allow write: if false; // Only Cloud Functions write
+    }
+
+    // Seasons collection
+    match /seasons/{seasonId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Enrollments collection
+    match /enrollments/{enrollmentId} {
+      allow read: if isAuthenticated();
+      allow create: if hasActiveSubscription();
+      allow update, delete: if isAdmin();
+    }
+
+    // Matches collection
+    match /matches/{matchId} {
+      allow read: if isAuthenticated();
+      allow create: if hasActiveSubscription();
+      allow update: if isAuthenticated() && (
+        resource.data.playerA == request.auth.uid ||
+        resource.data.playerB == request.auth.uid ||
+        isAdmin()
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Results collection
+    match /results/{resultId} {
+      allow read: if isAuthenticated();
+      allow create: if hasActiveSubscription();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Standings collection
+    match /standings/{standingId} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Only Cloud Functions write
+    }
+
+    // Payments collection
+    match /payments/{paymentId} {
+      allow read: if isAuthenticated() && (
+        resource.data.uid == request.auth.uid || isAdmin()
+      );
+      allow write: if false; // Only Cloud Functions write
+    }
+
+    // Leveling slots
+    match /levelingSlots/{slotId} {
+      allow read: if isAuthenticated();
+      allow create, update, delete: if isEvaluator();
+    }
+
+    // Leveling sessions
+    match /levelingSessions/{sessionId} {
+      allow read: if isAuthenticated() && (
+        resource.data.uid == request.auth.uid || isEvaluator()
+      );
+      allow create: if isAuthenticated();
+      allow update: if isEvaluator();
+      allow delete: if isAdmin();
+    }
+
+    // Admin settings
+    match /adminSettings/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+  }
+}

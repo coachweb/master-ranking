@@ -1,0 +1,13 @@
+{
+  "name": "master-ranking",
+  "version": "1.0.0",
+  "description": "Master Tennis Ranking Platform",
+  "scripts": {
+    "serve": "firebase emulators:start",
+    "deploy": "firebase deploy",
+    "seed": "node seed.js"
+  },
+  "devDependencies": {
+    "firebase-tools": "^13.0.0"
+  }
+}
